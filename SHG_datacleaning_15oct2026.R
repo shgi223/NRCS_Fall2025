@@ -1,4 +1,4 @@
-# The purpose of this code is to make an analysis-ready trio of files
+#The purpose of this code is to make an analysis-ready trio of files
 # (1. butterflies, 2. bees, and 3. flowers) good for distance analyses
 # (bees/butterflies) or other summaries (flowers)
 
@@ -346,3 +346,4 @@ abline(h=0)
 
 write.csv(df2, "./butts2024-26.csv", row.names = F)
 
+ 

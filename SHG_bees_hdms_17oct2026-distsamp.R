@@ -92,7 +92,7 @@ mod0.hn <- distsamp(~1 ~1, data = umf1, keyfun = 'halfnorm')
 
 modlist1 <- list(mod0.exp = mod0.exp, mod0.haz = mod0.haz, mod0.hn = mod0.hn,
                  mod0.uni = mod0.uni)
-aictab(modlist1)
+aictab(modlist1, c.hat= 1.671369)
 
 ## +++++++++++++++++++++++++++++++
 #         model ranking
@@ -123,7 +123,7 @@ detmodlist <- list(p_null = p_null,
                    p_cloud = p_cloud, 
                    p_wind = p_wind, 
                    p_vis = p_vis)
-aictab(detmodlist)
+aictab(detmodlist, c.hat= 1.671369)
 
 ###############################################################################
 # Building models
@@ -258,7 +258,7 @@ lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat,
 aictab(lammodlist2, c.hat= 1.671369) # no longer improves things
 
 ###############################################################################
-# GOF
+# Makenzie-Bailey Goodness of Fit
 ###############################################################################
 
 fitstats <- function(fm) {
