@@ -105,32 +105,37 @@ for(a in 1:8){ # 1-8 because there are eight treatments
 BiggerBeeDF <- BiggerBeeDF[order(BiggerBeeDF$trt), ]
 ###
 # cumulative number of genera per treatment
-BeeGenusDF <- data.frame("trt" = character(), "cumRich" = numeric())m;nko''
+BeeSpeciesDF <- data.frame("trt" = character(), "cumRich" = numeric())
 
 for(z in 1:8){
   # z = 1
-  data3 <- subset(data1, Genus != "none")
+  data3 <- subset(data1, `Specimen ID` != "none")
   data3 <- subset(data3, Prelim_ID == "bee")
   trt_z <- unique(data3$trt)[z] # treatment
   data3_z <- subset(data3, trt == trt_z)
-  NumbBeeGenera_z <- length(unique(data3_z$Genus))
-  NewrowBeeGenus <- data.frame("trt" = trt_z, "cumRich" = NumbBeeGenera_z)
-  BeeGenusDF <- rbind(BeeGenusDF, NewrowBeeGenus)
+  NumbBeeSpp_z <- length(unique(data3_z$`Specimen ID`))
+  NewrowBeeSpp <- data.frame("trt" = trt_z, "cumRich" = NumbBeeSpp_z)
+  BeeSpeciesDF <- rbind(BeeSpeciesDF, NewrowBeeSpp)
   
 }
-BeeGenusDF <- BeeGenusDF[order(BeeGenusDF$trt), ]
-BeeGenusDF
-ButtGenusDF
+BeeSpeciesDF <- BeeSpeciesDF[order(BeeSpeciesDF$trt), ]
+BeeSpeciesDF
+ButtSpeciesDF
 
 BiggerButtDF
 BiggerBeeDF
+
+
+
+
+
 
 
 ##################
 #Butterflies???
 # make blank data.frame to hold results of for() loop
 BigButtDF <- data.frame("occasion" = character(), "trt" = character(), 
-                        "numbButts" = numeric(), "numbGenera" = numeric())
+                        "numbButts" = numeric(), "numbSpp" = numeric())
 
 for(i in 1:NumSurveys){
   
@@ -148,10 +153,10 @@ for(i in 1:NumSurveys){
   
   # count the number of bee genera in the sample
   data_i_butts <- subset(data_i, Prelim_ID == "butterfly")
-  numb_genera_i <- length(unique(data_i_butts$Genus)) # number of unique genera
+  numb_spp_i <- length(unique(data_i_butts$`Specimen ID`)) # number of unique genera
   
   NewRow <- data.frame("occasion" = occasion_i, "trt" = treatment_i, 
-                       "numbButts" = numb_butts_i, "numbGenera" = numb_genera_i)
+                       "numbButts" = numb_butts_i, "numbSpp" = numb_spp_i)
   BigButtDF <- rbind(BigButtDF, NewRow)
   print(paste0("Run number ", i, " of ", NumSurveys, " is complete"))
   Sys.sleep(0.01)
@@ -170,10 +175,10 @@ for(a in 1:8){ # 1-8 because there are eight treatments
   BigButtDF_a <- subset(BigButtDF, trt == trt_a)
   
   # calculate mean richness
-  mean_rich_a <- mean(BigButtDF_a$numbGenera)
+  mean_rich_a <- mean(BigButtDF_a$numbSpp)
   
   # calculate richness confidence interval
-  CI_rich_a <- 1.96*sd(BigButtDF_a$numbGenera)/sqrt(nrow(BigButtDF_a))
+  CI_rich_a <- 1.96*sd(BigButtDF_a$numbSpp)/sqrt(nrow(BigButtDF_a))
   LCI_rich_a <- mean_rich_a - CI_rich_a
   UCI_rich_a <- mean_rich_a + CI_rich_a
   
@@ -195,20 +200,21 @@ for(a in 1:8){ # 1-8 because there are eight treatments
 BiggerButtDF <- BiggerButtDF[order(BiggerButtDF$trt), ]
 
 # cumulative number of genera per treatment
-ButtGenusDF <- data.frame("trt" = character(), "cumRich" = numeric())
+
+ButtSpeciesDF <- data.frame("trt" = character(), "cumRich" = numeric())
 for(z in 1:8){
   # z = 1
-  data2 <- subset(data1, Genus != "none")
+  data2 <- subset(data1, 'Specimen ID' != "none")
   data2 <- subset(data1, Prelim_ID == "butterfly")
   trt_z <- unique(data2$trt)[z] # treatment
   data2_z <- subset(data2, trt == trt_z)
-  NumbButtGenera_z <- length(unique(data2_z$Genus))
-  NewrowButtGenus <- data.frame("trt" = trt_z, "cumRich" = NumbButtGenera_z)
-  ButtGenusDF <- rbind(ButtGenusDF, NewrowButtGenus)
+  NumbButtSpp_z <- length(unique(data2_z$`Specimen ID`))
+  NewrowButtSpp <- data.frame("trt" = trt_z, "cumRich" = NumbButtSpp_z)
+  ButtSpeciesDF <- rbind(ButtSpeciesDF, NewrowButtSpp)
   
 }
-ButtGenusDF <- ButtGenusDF[order(ButtGenusDF$trt), ]
-ButtGenusDF
+ButtSpeciesDF <- ButtSpeciesDF[order(ButtSpeciesDF$trt), ]
+ButtSpeciesDF
 ###
 ##Resulting data frames
 BiggerButtDF # has confidence intervals and mean for richness and number of butterflies
