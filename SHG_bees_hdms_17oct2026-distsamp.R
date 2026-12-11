@@ -155,10 +155,10 @@ lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat,
                     lam_pract_x_treat_flow = lam_pract_x_treat_flow)
 ###
 ##NEW SHG
-lam_flowers <- distsamp(~scale(wind)~flowers, data = umf1, keyfun="exp")
-lam_pract_flow <- distsamp(~scale(wind) ~practice + flowers, data = umf1, keyfun = 'exp')
-lam_treat_flow <- distsamp(~scale(wind) ~treated + flowers, data = umf1, keyfun ="exp")
-lam_pract_treat_flow <- distsamp(~scale(wind) ~practice + treated + flowers, data = umf1, keyfun ="exp")
+lam_flowers <- distsamp(~scale(wind)~ ~scale(log(flowers + 1)), data = umf1, keyfun="exp")
+lam_pract_flow <- distsamp(~scale(wind) ~practice +  ~scale(log(flowers + 1)), data = umf1, keyfun = 'exp')
+lam_treat_flow <- distsamp(~scale(wind) ~treated +  ~scale(log(flowers + 1)), data = umf1, keyfun ="exp")
+lam_pract_treat_flow <- distsamp(~scale(wind) ~practice + treated +  ~scale(log(flowers + 1)), data = umf1, keyfun ="exp")
 
 lammodlist3 <- list(lam_null = lam_null, 
                    lam_pract = lam_pract, 
@@ -171,7 +171,9 @@ lammodlist3 <- list(lam_null = lam_null,
                    lam_pract_x_treat = lam_pract_x_treat, 
                    lam_pract_x_treat_flow = lam_pract_x_treat_flow)
 aictab(lammodlist3, c.hat= 1.671369)
-
+summary(lammodlist3)
+summary(lam_pract_x_treat_flow)
+summary(lam_pract_treat_flow)
 ###
 aictab(lammodlist2, c.hat= 1.671369)
 ModelToPredict <- lam_pract_x_treat_flow 

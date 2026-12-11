@@ -209,7 +209,7 @@ text(x = midpoints, y = -105, labels = treatment_labels, xpd = TRUE)  # Adjust y
 ###############################################################################
 
 lam_pract_x_treat <- distsamp(~scale(temp) ~practice * treated, data = umf1, keyfun = 'hazard')
-lam_pract_x_treat_flow <- distsamp(~scale(temp) ~scale(flowers) + practice * treated, data = umf1, keyfun = 'hazard')
+lam_pract_x_treat_flow <- distsamp(~scale(temp) ~scale(log(flowers + 1)) + practice * treated, data = umf1, keyfun = 'hazard')
 
 # does adding flowers help?
 lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat, 
@@ -218,10 +218,10 @@ lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat,
 aictab(lammodlist2, c.hat= 1.922013)
 ####
 ##NEW SHG
-lam_flowers <- distsamp(~scale(temp)~flowers, data = umf1, keyfun="hazard")
-lam_pract_flow <- distsamp(~scale(temp) ~practice + flowers, data = umf1, keyfun = 'hazard')
-lam_treat_flow <- distsamp(~scale(temp) ~treated + flowers, data = umf1, keyfun ="hazard")
-lam_pract_treat_flow <- distsamp(~scale(temp) ~practice + treated + flowers, data = umf1, keyfun ="hazard")
+lam_flowers <- distsamp(~scale(temp)~scale(log(flowers + 1)), data = umf1, keyfun="hazard")
+lam_pract_flow <- distsamp(~scale(temp) ~practice + scale(log(flowers + 1)), data = umf1, keyfun = 'hazard')
+lam_treat_flow <- distsamp(~scale(temp) ~treated + scale(log(flowers + 1)), data = umf1, keyfun ="hazard")
+lam_pract_treat_flow <- distsamp(~scale(temp) ~practice + treated + scale(log(flowers + 1)), data = umf1, keyfun ="hazard")
 
 lammodlist3 <- list(lam_null = lam_null, 
                     lam_pract = lam_pract, 
