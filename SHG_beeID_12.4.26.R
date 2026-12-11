@@ -17,11 +17,12 @@ data1 <- subset(data1, conservation_practice == "prescribed_burning"|
 
 # eliminate survey days where traps were not deployed
 unique(data1$Prelim_ID)
-data1 <- subset(data1, Prelim_ID == "bee"| Prelim_ID == "butterfly"| Prelim_ID == "none")
+data1 <- subset(data1, Prelim_ID == "bee"| Prelim_ID == "none")
 
 # add "trt" column
 data1$trt <- paste0(data1$conservation_practice, "_", data1$treatment_status)
 unique(data1$trt)
+unique(data1$`Specimen ID`)
 
 ##### 
 
