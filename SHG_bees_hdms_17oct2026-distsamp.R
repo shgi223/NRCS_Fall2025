@@ -145,11 +145,11 @@ aictab(lammodlist, c.hat= 1.671369)
 
 ###############################################################################
 #Does adding flowers help?
-umf1@siteCovs$flowers2 <- scale(log(umf1@siteCovs$flowers + 1)) # bc flowers is super skewed
+#umf1@siteCovs$flowers <- scale(log(umf1@siteCovs$flowers + 1)) # bc flowers is super skewed
 
 lam_pract_x_treat <- distsamp(~scale(wind) ~practice * treated, data = umf1, keyfun = 'exp')
 lam_pract_x_treat_flow <- distsamp(~scale(wind) ~scale(log(flowers + 1)) + practice * treated, data = umf1, keyfun = 'exp')
-
+summary(lam_pract_x_treat_flow)
 # does adding flowers help?
 lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat, 
                     lam_pract_x_treat_flow = lam_pract_x_treat_flow)
@@ -171,24 +171,25 @@ lammodlist3 <- list(lam_null = lam_null,
                    lam_pract_x_treat = lam_pract_x_treat, 
                    lam_pract_x_treat_flow = lam_pract_x_treat_flow)
 aictab(lammodlist3, c.hat= 1.671369)
-summary(lammodlist3)
-summary(lam_pract_x_treat_flow)
-summary(lam_pract_treat_flow)
+#summary(lammodlist3)
+#summary(lam_pract_x_treat_flow)
+#summary(lam_pract_treat_flow)
 ###
-aictab(lammodlist2, c.hat= 1.671369)
+#aictab(lammodlist2, c.hat= 1.671369)
 ModelToPredict <- lam_pract_x_treat_flow 
-practlist <- c(unique(bees2$practice)[1], unique(bees2$practice)[1],
-               unique(bees2$practice)[2],unique(bees2$practice)[2],
-               unique(bees2$practice)[3], unique(bees2$practice)[3],
-               unique(bees2$practice)[4], unique(bees2$practice)[4])
+practlist <- c(unique(bees2$practice)[2], unique(bees2$practice)[2],
+               unique(bees2$practice)[1],unique(bees2$practice)[1],
+               unique(bees2$practice)[4], unique(bees2$practice)[4],
+               unique(bees2$practice)[3], unique(bees2$practice)[3])
 newdat1 = data.frame("practice" = practlist,
+                     "flowers" = 0,
                      "treated" = c("pre", "post"))
 
 pred1 <- predict(ModelToPredict, type = "state", newdata = newdat1, append = T)
 pred1
 mean(pred1$Predicted)
 #
-treatment_colors <- rep(c("tomato", "lightgreen", "lightpink", "lightyellow"), each = 2)
+treatment_colors <- rep(c("tan", "tomato", "lightyellow", "lightpink"), each = 2)
 
 bp <- barplot(pred1$Predicted,
               col = treatment_colors,
@@ -202,22 +203,22 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
 abline(h=0)
 
 # Add custom treatment labels beneath the x-axis
-treatment_labels <- c("Presc. fire", "Brush mgmt.", 
-                      "Wild. Hab. Pl.", "Presc. graz.")
+treatment_labels <- c( "Brush mgmt.","Presc. fire", 
+                       "Presc. graz.", "Wild. Hab. Pl.")
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
-text(x = midpoints, y = -50, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
+text(x = midpoints, y = -15, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
 
 
 
 ###############################################################################
 #modeled without flowers
 ModelToPredict <- lam_pract_x_treat
-practlist <- c(unique(bees2$practice)[1], unique(bees2$practice)[1],
-               unique(bees2$practice)[2],unique(bees2$practice)[2],
-               unique(bees2$practice)[3], unique(bees2$practice)[3],
-               unique(bees2$practice)[4], unique(bees2$practice)[4])
+practlist <- c(unique(bees2$practice)[2], unique(bees2$practice)[2],
+               unique(bees2$practice)[1],unique(bees2$practice)[1],
+               unique(bees2$practice)[4], unique(bees2$practice)[4],
+               unique(bees2$practice)[3], unique(bees2$practice)[3])
 newdat1 = data.frame("practice" = practlist,
                      "treated" = c("pre", "post"))
 
@@ -225,7 +226,7 @@ pred1 <- predict(ModelToPredict, type = "state", newdata = newdat1, append = T)
 pred1
 mean(pred1$Predicted)
 #
-treatment_colors <- rep(c("tomato", "lightgreen", "lightpink", "lightyellow"), each = 2)
+treatment_colors <- rep(c("tan", "tomato", "lightyellow", "lightpink"), each = 2)
 
 bp <- barplot(pred1$Predicted,
               col = treatment_colors,
@@ -239,8 +240,8 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
 abline(h=0)
 
 # Add custom treatment labels beneath the x-axis
-treatment_labels <- c("Presc. fire", "Brush mgmt.", 
-                      "Wild. Hab. Pl.", "Presc. graz.")
+treatment_labels <- c( "Brush mgmt.","Presc. fire", 
+                       "Presc. graz.", "Wild. Hab. Pl.")
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
@@ -291,6 +292,19 @@ plot(x=newdat1$flowers,y=pred1$Predicted, type = "l",
 lines(x=newdat1$flowers, y=pred1$lower, type="l", lty = 2)
 lines(x=newdat1$flowers, y=pred1$upper, type="l", lty = 2)
 
+
+###Modeling bee density response to wind figure
+ModelToPredict <- p_wind
+newdat1 = data.frame("practice" = "prescribed_burning",
+                     "treated" = "post",
+                     "wind" = seq(from=min((umf1@siteCovs$wind)),to=max((umf1@siteCovs$wind)),length.out=100))
+pred1 <- predict(ModelToPredict, type = "det", newdata = newdat1, append = T)
+
+plot(x=newdat1$wind,y=pred1$Predicted, type = "l", 
+     ylim=c(min(pred1$lower), max(pred1$upper)))
+lines(x=newdat1$wind, y=pred1$lower, type="l", lty = 2)
+lines(x=newdat1$wind, y=pred1$upper, type="l", lty = 2)
+
 ###########
 #modeling for detection probability as a fxn of distance ==> using exp detection function
 mod0.exp@estimates[1] #estimate = 4.79 = rate
@@ -300,16 +314,13 @@ plot(0:7, gxexp(0:7, rate = 4.79), frame = F, type ="l", ylim =c(0,1), xlim=c(0,
 
 #?detFuns #tells us that for gxexp, we only need (x,y)= (distances, rate)
 
-###detection prob ~ top ranked covariate (wind)
-#top ranked covariate based on AIC = wind
 
-p_wind@estimates[1]#estimate = 5.25 = rate
-gxexp(0:5, rate = 5.25)
 
-#now, create the figure
-plot(0:5, gxexp(0:5, rate =5.25),
-     frame=F, type ="l", ylim =c(0,1), xlim=c(0,5),
-     xlab="Wind (Beaufort Index)", ylab="Bee Detection Probability",lwd=3)
+
+
+
+
+
 
 ###############################################################################
 #
@@ -378,4 +389,17 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
        x1 = bp, y1 = pred1$upper, # Upper bounds
        angle = 90, code = 3, length = 0.1)
 abline(h=0)
+
+
+###detection prob ~ top ranked covariate (wind)
+#top ranked covariate based on AIC = wind
+
+p_wind@estimates[1]#estimate = 5.25 = rate
+gxexp(0:5, rate = 5.25)
+
+#now, create the figure
+plot(0:5, gxexp(0:5, rate =5.25),
+     frame=F, type ="l", ylim =c(0,1), xlim=c(0,5),
+     xlab="Wind (Beaufort Index)", ylab="Bee Detection Probability",lwd=3)
+
 

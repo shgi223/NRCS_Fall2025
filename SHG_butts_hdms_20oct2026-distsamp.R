@@ -72,6 +72,7 @@ sitecovs1 <- data.frame(
   "cloud" = butts2$cloud,
   "ordinal" = butts2$ordinal,
   "mssr" = butts2$mssr)
+#sitecovs1[,"area"]<- ((800*1000)/10000)#adds area in ha surveyed
 
 # creating unmarked frame
 
@@ -140,17 +141,17 @@ aictab(lammodlist, c.hat= 1.922013)
 ###############################################################################
 
 ModelToPredict <- lam_pract_x_treat
-practlist <- c(unique(butts2$practice)[1], unique(butts2$practice)[1],
-               unique(butts2$practice)[2],unique(butts2$practice)[2],
-               unique(butts2$practice)[3], unique(butts2$practice)[3],
-               unique(butts2$practice)[4], unique(butts2$practice)[4])
+practlist <- c(unique(butts2$practice)[2], unique(butts2$practice)[2],
+               unique(butts2$practice)[1],unique(butts2$practice)[1],
+               unique(butts2$practice)[4], unique(butts2$practice)[4],
+               unique(butts2$practice)[3], unique(butts2$practice)[3])
 newdat1 = data.frame("practice" = practlist,
                      "treated" = c("pre", "post"))
 
 pred1 <- predict(ModelToPredict, type = "state", newdata = newdat1, append = T)
 
 #
-treatment_colors <- rep(c("tomato", "lightgreen", "lightpink", "lightyellow"), each = 2)
+treatment_colors <- rep(c("tan", "tomato", "lightyellow", "lightpink"), each = 2)
 
 bp <- barplot(pred1$Predicted,
               col = treatment_colors,
@@ -164,8 +165,8 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
 abline(h=0)
 
 # Add custom treatment labels beneath the x-axis
-treatment_labels <- c("Presc. fire", "Brush mgmt.", 
-                      "Wild. Hab. Pl.", "Presc. graz.")
+treatment_labels <- c( "Brush mgmt.","Presc. fire", 
+                      "Presc. graz.", "Wild. Hab. Pl.")
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
@@ -174,19 +175,20 @@ text(x = midpoints, y = -105, labels = treatment_labels, xpd = TRUE)  # Adjust y
 ################################################################################
 #adding flowers in
 ModelToPredict <- lam_pract_x_treat_flow
-practlist <- c(unique(butts2$practice)[1], unique(butts2$practice)[1],
-               unique(butts2$practice)[2],unique(butts2$practice)[2],
-               unique(butts2$practice)[3], unique(butts2$practice)[3],
-               unique(butts2$practice)[4], unique(butts2$practice)[4])
+practlist <- c(unique(butts2$practice)[2], unique(butts2$practice)[2],
+               unique(butts2$practice)[1],unique(butts2$practice)[1],
+               unique(butts2$practice)[4], unique(butts2$practice)[4],
+               unique(butts2$practice)[3], unique(butts2$practice)[3])
 newdat1 = data.frame("practice" = practlist,
-                     "flowers" = mean(umf1@siteCovs$flowers),
+                     "flowers" = 0,
                      "treated" = c("pre", "post"))
 
 pred1 <- predict(ModelToPredict, type = "state", newdata = newdat1, append = T)
+pred1
 mean(pred1$Predicted)
 
 #
-treatment_colors <- rep(c("tomato", "lightgreen", "lightpink", "lightyellow"), each = 2)
+treatment_colors <- rep(c("tan", "tomato", "lightyellow", "lightpink"), each = 2)
 
 bp <- barplot(pred1$Predicted,
               col = treatment_colors,
@@ -200,12 +202,12 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
 abline(h=0)
 
 # Add custom treatment labels beneath the x-axis
-treatment_labels <- c("Presc. fire", "Brush mgmt.", 
-                      "Wild. Hab. Pl.", "Presc. graz.")
+treatment_labels <- c( "Brush mgmt.","Presc. fire", 
+                       "Presc. graz.", "Wild. Hab. Pl.")
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
-text(x = midpoints, y = -105, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
+text(x = midpoints, y = -15, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
 ###############################################################################
 
 lam_pract_x_treat <- distsamp(~scale(temp) ~practice * treated, data = umf1, keyfun = 'hazard')
@@ -241,6 +243,22 @@ aictab(lammodlist3, c.hat= 1.922013)
 #Detection Probability Figure as a function of distance
 ?detFuns # tells us that for gxhaz, we need (x, shape, scale) arguments. x = distances
 
+###Modeling butterfly response to flower density figure
+ModelToPredict <- p_temp
+newdat1 = data.frame("practice" = "prescribed_burning",
+                     "treated" = "post",
+                     "temp" = seq(from=min((umf1@siteCovs$temp)),to=max((umf1@siteCovs$temp)),length.out=100))
+pred1 <- predict(ModelToPredict, type = "det", newdata = newdat1, append = T)
+
+plot(x=newdat1$temp,y=pred1$Predicted, type = "l", 
+     ylim=c(min(pred1$lower), max(pred1$upper)))
+lines(x=newdat1$temp, y=pred1$lower, type="l", lty = 2)
+lines(x=newdat1$temp, y=pred1$upper, type="l", lty = 2)
+
+
+
+
+#####
 backTransform(mod0.haz, type= "det")#estimate = 1.19 =shape
 exp(coef(mod0.haz, type = "scale")) #p(scale) = 1.40 = scale
 gxhaz(0:15, shape = 1.19, scale = 1.40)
@@ -249,15 +267,7 @@ plot(0:15, gxhaz(0:15, shape =1.19, scale = 1.40),
      frame =F, type ="l", ylim=c(0,1),xlim=c(0,15),
      xlab="Distance (m)", ylab="Butterfly Detection Probability", lwd=3)
 
-#### Detection Probability as a fxn of top ranked covariate (temp) ==> based on AIC
-#backTransform(p_temp, type= "det")
-p_temp@estimates[1]#estimate = 5.34 = shape
-exp(coef(p_temp, type = "scale"))#p(scale)=1.21 =scale
-gxhaz(0:15, shape = 5.34, scale = 1.21)
 
-plot(0:15, gxhaz(0:15, shape =5.34, scale = 1.21),
-     frame =F, type ="l", ylim=c(0,1),xlim=c(0,15),
-     xlab="Temperature (F)", ylab="Butterfly Detection Probability", lwd=3)
 
 
 ###############################################################################
@@ -354,3 +364,14 @@ arrows(x0 = bp, y0 = pred1$lower, # Lower bounds
        angle = 90, code = 3, length = 0.1)
 abline(h=0)
 
+#### Detection Probability as a fxn of top ranked covariate (temp) ==> based on AIC
+#backTransform(p_temp, type= "det")
+p_temp@estimates[1]#estimate = 5.34 = shape
+exp(coef(p_temp, type = "scale"))#p(scale)=1.21 =scale
+gxhaz(0:15, shape = 5.34, scale = 1.21)
+
+plot(0:15, gxhaz(0:15, shape =5.34, scale = 1.21),
+     frame =F, type ="l", ylim=c(0,1),xlim=c(0,15),
+     xlab="Temperature (F)", ylab="Butterfly Detection Probability", lwd=3)
+###
+unique(data1$temp_f)
