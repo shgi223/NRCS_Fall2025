@@ -208,7 +208,7 @@ treatment_labels <- c( "Brush mgmt.","Presc. fire",
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
-text(x = midpoints, y = -15, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
+text(x = midpoints, y = -25, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
 
 
 

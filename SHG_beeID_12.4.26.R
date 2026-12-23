@@ -1,5 +1,5 @@
 library(readxl)
-data1 <- readxl::read_xlsx("./2024-26_CEAP_MASTER_11.5.2026.xlsx", sheet = "beeID2024-26")
+data1 <- readxl::read_xlsx("./2024-26_CEAP_MASTER_11.5.2026.xlsx", sheet = "beeID2024")
 data1 <- as.data.frame(data1)
 
 data1$treatment_status[data1$treatment_status == "Pre"]<- "pre"
@@ -23,6 +23,8 @@ data1 <- subset(data1, Prelim_ID == "bee"| Prelim_ID == "none")
 data1$trt <- paste0(data1$conservation_practice, "_", data1$treatment_status)
 unique(data1$trt)
 unique(data1$`Specimen ID`)
+data1 <- subset(data1, `Specimen ID` !="Lasioglossum sp." |`Specimen ID` != "Ceratina sp."|
+                  `Specimen ID` != "Perdita sp."| `Specimen ID` != "Melissodes sp.")
 
 ##### 
 
@@ -57,7 +59,6 @@ for(i in 1:NumSurveys){
   Sys.sleep(0.01)
   
 }
-
 # Toy boxplot example
 df <- data.frame(Trt = sample(c("Pre", "Post"), 20, replace = T),
                  Response = rnorm(20))
@@ -121,12 +122,67 @@ for(z in 1:8){
 }
 BeeSpeciesDF <- BeeSpeciesDF[order(BeeSpeciesDF$trt), ]
 BeeSpeciesDF
-ButtSpeciesDF
+#ButtSpeciesDF
 
-BiggerButtDF
+#BiggerButtDF
 BiggerBeeDF
+treatment_colors <- rep(c("tan", "tomato", "lightyellow", "lightpink"), each = 2)
+
+bp <- barplot(BiggerBeeDF$meanRichness,
+              col = treatment_colors,
+              names.arg = c("pre", "post", "pre", "post", "pre", "post", "pre", "post"),
+              ylim = c(0, max(BiggerBeeDF$UCIRichness) + 3), # Adjusting y-axis to include error bars
+              ylab = "Bee Species Richness (95% CI)")
+
+arrows(x0 = bp, y0 = BiggerBeeDF$LCIRichness, # Lower bounds
+       x1 = bp, y1 = BiggerBeeDF$UCIRichness, # Upper bounds
+       angle = 90, code = 3, length = 0.1)
+abline(h=0)
+
+# Add custom treatment labels beneath the x-axis
+treatment_labels <- c( "Brush mgmt.","Presc. fire", 
+                       "Presc. graz.", "Wild. Hab. Pl.")
+
+# Place treatment labels centered under each treatment group
+midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
+text(x = midpoints, y = -1.25, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
 
 
+
+########
+#non-parametric anova on bee species diversity
+#Kruskal-Wallace
+BeeID.KW <- subset(BigBeeDF, trt == "prescribed_burning_pre" | trt == "prescribed_burning_post" |trt == "brush_management_pre"|
+                       trt == "brush_management_post"|trt =="wildlife_hab_planting_pre"| trt =="wildlife_hab_planting_post"|
+                       trt == "prescribed_grazing_pre"| trt == "prescribed_grazing_post") #only using cleaned treatment + practice data
+
+unique(BeeID.KW$trt)#double checking treatment
+log_my_data <- as.data.frame(BeeID.KW)#creating data frame for Kruskal-Wallis test
+
+kruskal.test(BeeID.KW$numbSpp ~ BeeID.KW$trt, data = log_my_data)
+
+#install.packages("rstatix")
+library(rstatix)
+
+log_my_data %>% dunn_test(numbSpp ~ trt)
+library(FSA)
+library(rcompanion)
+
+# Perform the Dunn Test with NO p-value adjustment ("none")
+dunn_results <- dunnTest(numbSpp ~ trt, 
+                         data = log_my_data, 
+                         method = "none") # "none" specifies the unadjusted method
+
+#Extract the comparison dataframe
+logcomparison_df <- dunn_results$res
+
+#Generate the compact letter display (CLD)
+logletter_groupings <- cldList(P.unadj ~ Comparison, 
+                               data = logcomparison_df, 
+                               threshold = 0.05) # Uses your preferred alpha level
+
+#View the final letter groupings for log(flowers)
+print(logletter_groupings)
 
 
 

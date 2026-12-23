@@ -207,11 +207,11 @@ treatment_labels <- c( "Brush mgmt.","Presc. fire",
 
 # Place treatment labels centered under each treatment group
 midpoints <- tapply(bp, rep(1:4, each = 2), mean)  # Get the midpoint for each pair
-text(x = midpoints, y = -15, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
+text(x = midpoints, y = -35, labels = treatment_labels, xpd = TRUE)  # Adjust y for spacing
 ###############################################################################
 
 lam_pract_x_treat <- distsamp(~scale(temp) ~practice * treated, data = umf1, keyfun = 'hazard')
-lam_pract_x_treat_flow <- distsamp(~scale(temp) ~scale(log(flowers + 1)) + practice * treated, data = umf1, keyfun = 'hazard')
+lam_pract_x_treat_flow <- distsamp(~scale(temp) ~practice * treated +scale(log(flowers + 1)), data = umf1, keyfun = 'hazard')
 
 # does adding flowers help?
 lammodlist2 <- list(lam_pract_x_treat = lam_pract_x_treat, 
@@ -243,11 +243,10 @@ aictab(lammodlist3, c.hat= 1.922013)
 #Detection Probability Figure as a function of distance
 ?detFuns # tells us that for gxhaz, we need (x, shape, scale) arguments. x = distances
 
-###Modeling butterfly response to flower density figure
+###Modeling butterfly response to flower temp figure
 ModelToPredict <- p_temp
-newdat1 = data.frame("practice" = "prescribed_burning",
-                     "treated" = "post",
-                     "temp" = seq(from=min((umf1@siteCovs$temp)),to=max((umf1@siteCovs$temp)),length.out=100))
+p_temp
+newdat1 = data.frame("temp" = seq(from=min((umf1@siteCovs$temp)),to=max((umf1@siteCovs$temp)),length.out=100))
 pred1 <- predict(ModelToPredict, type = "det", newdata = newdat1, append = T)
 
 plot(x=newdat1$temp,y=pred1$Predicted, type = "l", 
